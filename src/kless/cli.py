@@ -80,20 +80,54 @@ LEVELS = {
     5: ("FATAL", "1;97;41", "1;38;5;210"),
 }
 LEVEL_NAMES = {
-    "trace": 0, "t": 0,
-    "debug": 1, "dbug": 1, "d": 1, "verbose": 1,
-    "info": 2, "information": 2, "notice": 2, "i": 2, "normal": 2,
-    "warn": 3, "warning": 3, "w": 3,
-    "error": 4, "err": 4, "eror": 4, "e": 4, "exception": 4,
-    "critical": 5, "crit": 5, "fatal": 5, "panic": 5, "alert": 5,
-    "emerg": 5, "emergency": 5, "f": 5, "dpanic": 5,
+    "trace": 0,
+    "t": 0,
+    "debug": 1,
+    "dbug": 1,
+    "d": 1,
+    "verbose": 1,
+    "info": 2,
+    "information": 2,
+    "notice": 2,
+    "i": 2,
+    "normal": 2,
+    "warn": 3,
+    "warning": 3,
+    "w": 3,
+    "error": 4,
+    "err": 4,
+    "eror": 4,
+    "e": 4,
+    "exception": 4,
+    "critical": 5,
+    "crit": 5,
+    "fatal": 5,
+    "panic": 5,
+    "alert": 5,
+    "emerg": 5,
+    "emergency": 5,
+    "f": 5,
+    "dpanic": 5,
 }
 
 # Hash palette for IDs, pods, and sources: distinguishable 256-color codes.
 HASH_PALETTE = [
-    "38;5;81", "38;5;114", "38;5;209", "38;5;219", "38;5;216", "38;5;117",
-    "38;5;156", "38;5;211", "38;5;223", "38;5;141", "38;5;109", "38;5;215",
-    "38;5;158", "38;5;183", "38;5;43", "38;5;174",
+    "38;5;81",
+    "38;5;114",
+    "38;5;209",
+    "38;5;219",
+    "38;5;216",
+    "38;5;117",
+    "38;5;156",
+    "38;5;211",
+    "38;5;223",
+    "38;5;141",
+    "38;5;109",
+    "38;5;215",
+    "38;5;158",
+    "38;5;183",
+    "38;5;43",
+    "38;5;174",
 ]
 
 
@@ -225,7 +259,7 @@ def highlight(text: str, base: str = "") -> str:
     pos = 0
     for m in INLINE_RE.finditer(text):
         if m.start() > pos:
-            out.append(paint(text[pos:m.start()], base))
+            out.append(paint(text[pos : m.start()], base))
         kind = m.lastgroup
         tok = m.group(0)
         if m.group("httpq"):
@@ -286,14 +320,12 @@ def color_json(value, indent: int | None = None, level: int = 0, key: str | None
             f"{color_json(v, indent, level + 1, k)}"
             for k, v in value.items()
         ]
-        return (paint("{", STYLE["punct"]) + nl + (sep + nl).join(items) + nl
-                + end_pad + paint("}", STYLE["punct"]))
+        return paint("{", STYLE["punct"]) + nl + (sep + nl).join(items) + nl + end_pad + paint("}", STYLE["punct"])
     if isinstance(value, list):
         if not value:
             return paint("[]", STYLE["punct"])
         items = [f"{pad}{color_json(v, indent, level + 1)}" for v in value]
-        return (paint("[", STYLE["punct"]) + nl + (sep + nl).join(items) + nl
-                + end_pad + paint("]", STYLE["punct"]))
+        return paint("[", STYLE["punct"]) + nl + (sep + nl).join(items) + nl + end_pad + paint("]", STYLE["punct"])
     k = (key or "").lower()
     if k in SEM_KEYS and (isinstance(value, str) or (isinstance(value, bool) and k in ("ready", "started"))):
         kind = classify_status(str(value)) if isinstance(value, str) else ("good" if value else "bad")
@@ -302,7 +334,9 @@ def color_json(value, indent: int | None = None, level: int = 0, key: str | None
     if k == "exitcode" and isinstance(value, int) and not isinstance(value, bool):
         return paint(json.dumps(value), STYLE["done"] if value == 0 else STYLE["bad"])
     if k == "restartcount" and isinstance(value, int) and not isinstance(value, bool):
-        return paint(json.dumps(value), STYLE["punct"] if value == 0 else STYLE["warnword"] if value < 10 else STYLE["bad"])
+        return paint(
+            json.dumps(value), STYLE["punct"] if value == 0 else STYLE["warnword"] if value < 10 else STYLE["bad"]
+        )
     if isinstance(value, bool) or value is None:
         return paint(json.dumps(value), STYLE["const"])
     if isinstance(value, (int, float)):
@@ -373,8 +407,12 @@ def render_trace_line(line: str, base: str = "") -> str:
     fm = _PY_FILE.match(body)
     if fm:
         path_style = STYLE["tb_file_lib"] if _LIB_PATH.search(fm.group(2)) else STYLE["tb_file_app"]
-        out = (paint("File ", STYLE["punct"]) + paint(f'"{fm.group(2)}"', path_style)
-               + paint(", line ", STYLE["punct"]) + paint(fm.group(3), STYLE["tb_line"]))
+        out = (
+            paint("File ", STYLE["punct"])
+            + paint(f'"{fm.group(2)}"', path_style)
+            + paint(", line ", STYLE["punct"])
+            + paint(fm.group(3), STYLE["tb_line"])
+        )
         if fm.group(4):
             out += paint(", in ", STYLE["punct"]) + paint(fm.group(4), STYLE["tb_func"])
         return lead_c + out
@@ -392,10 +430,21 @@ def render_trace_line(line: str, base: str = "") -> str:
     gm = _GO_FRAME.match(body)
     if gm:
         style = STYLE["tb_file_lib"] if _LIB_PATH.search(gm.group(1)) else STYLE["tb_file_app"]
-        return lead_c + paint(gm.group(1), style) + paint(":", STYLE["punct"]) + paint(gm.group(2), STYLE["tb_line"]) + paint(gm.group(3), STYLE["punct"])
+        return (
+            lead_c
+            + paint(gm.group(1), style)
+            + paint(":", STYLE["punct"])
+            + paint(gm.group(2), STYLE["tb_line"])
+            + paint(gm.group(3), STYLE["punct"])
+        )
     jm = _JAVA_AT.match(body)
     if jm:
-        return lead_c + paint(jm.group(1), STYLE["punct"]) + paint(jm.group(2), STYLE["tb_func"]) + paint(f"({jm.group(3)})", STYLE["tb_file_lib"])
+        return (
+            lead_c
+            + paint(jm.group(1), STYLE["punct"])
+            + paint(jm.group(2), STYLE["tb_func"])
+            + paint(f"({jm.group(3)})", STYLE["tb_file_lib"])
+        )
     if body.startswith("Caused by: "):
         return lead_c + paint("Caused by: ", STYLE["tb_chain"]) + highlight(body[11:], STYLE["tb_exc_msg"])
     if lead.strip() or line.startswith("    "):
@@ -413,7 +462,9 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 # kubectl logs --prefix:   [pod/name/container] ...
 KUBECTL_PREFIX = re.compile(r"^\[(?:pod|po|deployment|deploy|sts|statefulset|job|ds)/([^/\]\s]+)/([^\]\s]+)\] ")
 # kubectl logs --timestamps / CRI files:  2026-12-09T23:09:13.930123456Z [stdout F ]...
-K8S_TS = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})) (?:(?:stdout|stderr) [FP] )?")
+K8S_TS = re.compile(
+    r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})) (?:(?:stdout|stderr) [FP] )?"
+)
 
 AIRFLOW = re.compile(r"^\[(?P<ts>[^\]]+)\] \{(?P<logger>[^}]+)\} (?P<lvl>[A-Z]+) - ?(?P<msg>.*)$")
 UVICORN = re.compile(r"^(?P<lvl>TRACE|DEBUG|INFO|WARNING|ERROR|CRITICAL):\s+(?P<msg>.*)$")
@@ -495,7 +546,9 @@ def from_json(obj: dict, source=None) -> Record:
         kind = io.get("kind", "")
         name = io.get("name", "")
         rec = Record(
-            ts=ts, level=level, logger=obj.get("reason"),
+            ts=ts,
+            level=level,
+            logger=obj.get("reason"),
             msg=f"{kind}/{name}: {first}" if kind or name else first,
             source=source or io.get("namespace"),
         )
@@ -533,7 +586,9 @@ def from_json(obj: dict, source=None) -> Record:
             for exc in v:
                 rec.extra_lines.append(f"{exc.get('exc_type', 'Exception')}: {exc.get('exc_value', '')}")
                 for fr in exc.get("frames", []) or []:
-                    rec.extra_lines.append(f'  File "{fr.get("filename")}", line {fr.get("lineno")}, in {fr.get("name")}')
+                    rec.extra_lines.append(
+                        f'  File "{fr.get("filename")}", line {fr.get("lineno")}, in {fr.get("name")}'
+                    )
             del d[k]
     rec.fields = d
     if rec.level is None and isinstance(d.get("error"), (str, dict)) and d.get("error"):
@@ -634,34 +689,119 @@ def parse_body(body: str, source=None) -> Record | None:
 # --------------------------------------------------------------------------
 
 STATUS_GOOD = {
-    "running", "ready", "active", "bound", "true", "available", "healthy", "deployed",
-    "established", "synced", "ok", "up", "scheduled", "pulled", "created", "started",
-    "successfulcreate", "successfuldelete", "scalingreplicaset", "sawcompletedjob",
-    "successfulattachvolume", "success", "valid", "accepted", "programmed", "resolvedrefs",
+    "running",
+    "ready",
+    "active",
+    "bound",
+    "true",
+    "available",
+    "healthy",
+    "deployed",
+    "established",
+    "synced",
+    "ok",
+    "up",
+    "scheduled",
+    "pulled",
+    "created",
+    "started",
+    "successfulcreate",
+    "successfuldelete",
+    "scalingreplicaset",
+    "sawcompletedjob",
+    "successfulattachvolume",
+    "success",
+    "valid",
+    "accepted",
+    "programmed",
+    "resolvedrefs",
 }
 STATUS_DONE = {"completed", "complete", "succeeded"}
 STATUS_WARN = {
-    "pending", "containercreating", "podinitializing", "terminating", "schedulingdisabled",
-    "warning", "progressing", "suspended", "waiting", "pulling", "killing", "terminated",
-    "released", "scaling", "updating", "preempting", "nominated", "cordoned", "degraded",
-    "outofsync", "missing", "rebooted", "notscheduled", "draining", "provisioning",
+    "pending",
+    "containercreating",
+    "podinitializing",
+    "terminating",
+    "schedulingdisabled",
+    "warning",
+    "progressing",
+    "suspended",
+    "waiting",
+    "pulling",
+    "killing",
+    "terminated",
+    "released",
+    "scaling",
+    "updating",
+    "preempting",
+    "nominated",
+    "cordoned",
+    "degraded",
+    "outofsync",
+    "missing",
+    "rebooted",
+    "notscheduled",
+    "draining",
+    "provisioning",
 }
 STATUS_BAD = {
-    "false", "error", "failed", "failure", "crashloopbackoff", "oomkilled", "evicted",
-    "imagepullbackoff", "errimagepull", "errimageneverpull", "invalidimagename", "notready",
-    "unhealthy", "backoff", "createcontainerconfigerror", "createcontainererror",
-    "runcontainererror", "containercannotrun", "containerstatusunknown", "deadlineexceeded",
-    "unschedulable", "nodenotready", "nodelost", "notfound", "lost", "down", "unknown",
-    "evicting", "unexpectedadmissionerror", "systemoom", "preempted",
+    "false",
+    "error",
+    "failed",
+    "failure",
+    "crashloopbackoff",
+    "oomkilled",
+    "evicted",
+    "imagepullbackoff",
+    "errimagepull",
+    "errimageneverpull",
+    "invalidimagename",
+    "notready",
+    "unhealthy",
+    "backoff",
+    "createcontainerconfigerror",
+    "createcontainererror",
+    "runcontainererror",
+    "containercannotrun",
+    "containerstatusunknown",
+    "deadlineexceeded",
+    "unschedulable",
+    "nodenotready",
+    "nodelost",
+    "notfound",
+    "lost",
+    "down",
+    "unknown",
+    "evicting",
+    "unexpectedadmissionerror",
+    "systemoom",
+    "preempted",
 }
-BAD_PREFIXES = ("failed", "err", "crashloop", "oom", "backoff", "invalid", "unhealthy",
-                "notready", "nodenotready", "evict", "outof", "insufficient")
+BAD_PREFIXES = (
+    "failed",
+    "err",
+    "crashloop",
+    "oom",
+    "backoff",
+    "invalid",
+    "unhealthy",
+    "notready",
+    "nodenotready",
+    "evict",
+    "outof",
+    "insufficient",
+)
 KIND_RANK = {"bad": 3, "warn": 2, "good": 1, "done": 1, "dim": 0}
 
 
 def kind_style(kind: str) -> str:
-    return {"bad": STYLE["bad"], "warn": STYLE["warnword"], "good": STYLE["good"],
-            "done": STYLE["done"], "dim": STYLE["punct"]}[kind]
+    return {
+        "bad": STYLE["bad"],
+        "warn": STYLE["warnword"],
+        "good": STYLE["good"],
+        "done": STYLE["done"],
+        "dim": STYLE["punct"],
+    }[kind]
 
 
 def worst(kinds) -> str | None:
@@ -713,12 +853,49 @@ def color_status(v: str, invert: bool = False) -> tuple[str, str | None]:
 RATIO = re.compile(r"^(\d+)/(\d+)$")
 QTY = re.compile(r"^-?\d+(?:\.\d+)?(?:[numkKMGTPE]i?|e[+-]?\d+)?$")
 NONE_VALS = {"<none>", "<unknown>", "<nil>", "<invalid>", "<unset>", "-", "*"}
-NAME_COLS = {"NAME", "NAMESPACE", "NODE", "NOMINATED NODE", "OBJECT", "FROM", "CONTROLLER",
-             "OWNER", "POD", "SERVICE", "DEPLOYMENT", "CLUSTER", "CONTEXT", "SOURCE"}
-TIME_COLS = {"AGE", "LAST SEEN", "FIRST SEEN", "DURATION", "SINCE", "LAST SCHEDULE", "CREATED",
-             "CREATED AT", "LASTHEARTBEATTIME", "LASTTRANSITIONTIME", "LAST PROBE TIME"}
-STATUS_COLS = {"STATUS", "PHASE", "STATE", "REASON", "TYPE", "CONDITION", "CONDITIONS", "SYNCED",
-               "HEALTH", "SYNC STATUS", "LAST STATE", "READY"}
+NAME_COLS = {
+    "NAME",
+    "NAMESPACE",
+    "NODE",
+    "NOMINATED NODE",
+    "OBJECT",
+    "FROM",
+    "CONTROLLER",
+    "OWNER",
+    "POD",
+    "SERVICE",
+    "DEPLOYMENT",
+    "CLUSTER",
+    "CONTEXT",
+    "SOURCE",
+}
+TIME_COLS = {
+    "AGE",
+    "LAST SEEN",
+    "FIRST SEEN",
+    "DURATION",
+    "SINCE",
+    "LAST SCHEDULE",
+    "CREATED",
+    "CREATED AT",
+    "LASTHEARTBEATTIME",
+    "LASTTRANSITIONTIME",
+    "LAST PROBE TIME",
+}
+STATUS_COLS = {
+    "STATUS",
+    "PHASE",
+    "STATE",
+    "REASON",
+    "TYPE",
+    "CONDITION",
+    "CONDITIONS",
+    "SYNCED",
+    "HEALTH",
+    "SYNC STATUS",
+    "LAST STATE",
+    "READY",
+}
 RATIO_COLS = {"READY", "COMPLETIONS", "CURRENT", "UP-TO-DATE", "AVAILABLE"}
 
 
@@ -768,8 +945,16 @@ SUB_HEADER = re.compile(r"^ +" + _TCOL + r"(?: {2,}" + _TCOL + r")+ *$")
 DASHES = re.compile(r"^ *-{2,}(?: +-{2,})* *$")
 KNOWN_HEADER_COLS = {"NAME", "NAMESPACE", "LAST SEEN", "TYPE", "KIND", "CURRENT"}
 # describe sub-tables that kubectl prints without a ---- underline
-KNOWN_SUB_COLS = {"TYPE", "STATUS", "REASON", "MESSAGE", "LASTHEARTBEATTIME", "LASTTRANSITIONTIME",
-                  "LAST PROBE TIME", "LAST TRANSITION TIME"}
+KNOWN_SUB_COLS = {
+    "TYPE",
+    "STATUS",
+    "REASON",
+    "MESSAGE",
+    "LASTHEARTBEATTIME",
+    "LASTTRANSITIONTIME",
+    "LAST PROBE TIME",
+    "LAST TRANSITION TIME",
+}
 
 
 def is_kubectl_header(line: str) -> bool:
@@ -790,11 +975,14 @@ class Table:
         """Return [(start, end, column)] for each cell's text, or None."""
         n = len(self.cols)
         starts = [s for s, _ in self.cols]
-        if (len(line) > starts[-1] and not line[:starts[0]].strip()
-                and all(line[s - 1] == " " and line[s] != " " for s in starts[1:])):
+        if (
+            len(line) > starts[-1]
+            and not line[: starts[0]].strip()
+            and all(line[s - 1] == " " and line[s] != " " for s in starts[1:])
+        ):
             res = []
             for i, (s, name) in enumerate(self.cols):
-                seg = line[s:starts[i + 1] if i + 1 < n else len(line)]
+                seg = line[s : starts[i + 1] if i + 1 < n else len(line)]
                 cs = s + len(seg) - len(seg.lstrip())
                 res.append((cs, s + len(seg.rstrip()), name))
             return res
@@ -925,8 +1113,14 @@ class KVDoc:
             key_style = STYLE["key_top"] if not m["ind"] and not m["dash"] else STYLE["key"]
             if BLOCK_SCALAR.match(m["val"]):
                 self.block = len(m["ind"]) + (2 if m["dash"] else 0)
-            return (m["ind"] + paint(m["dash"] or "", STYLE["punct"]) + paint(m["key"], key_style)
-                    + paint(":", STYLE["punct"]) + m["sp"] + yaml_value(m["key"], m["val"]))
+            return (
+                m["ind"]
+                + paint(m["dash"] or "", STYLE["punct"])
+                + paint(m["key"], key_style)
+                + paint(":", STYLE["punct"])
+                + m["sp"]
+                + yaml_value(m["key"], m["val"])
+            )
         m = YAML_ITEM.match(line)
         if m:
             return m.group(1) + paint("- ", STYLE["punct"]) + yaml_value(None, m.group(2))
@@ -1060,8 +1254,13 @@ class Renderer:
             a = rec.access
             code_style = STYLE[status_style(a["status"])]
             parts.append(
-                paint(a["method"], STYLE["method"]) + " " + paint(a["path"], STYLE["path"]) + " "
-                + paint(a["status"] + a["rest"], code_style) + "  " + paint(a["client"], STYLE["ip"])
+                paint(a["method"], STYLE["method"])
+                + " "
+                + paint(a["path"], STYLE["path"])
+                + " "
+                + paint(a["status"] + a["rest"], code_style)
+                + "  "
+                + paint(a["client"], STYLE["ip"])
             )
         elif rec.msg:
             if is_trace_line(rec.msg):
@@ -1078,8 +1277,7 @@ class Renderer:
                 parts = None
             elif fields:
                 kv = "  ".join(
-                    paint(str(k), STYLE["key"]) + paint("=", STYLE["eq"]) + field_value(v)
-                    for k, v in fields.items()
+                    paint(str(k), STYLE["key"]) + paint("=", STYLE["eq"]) + field_value(v) for k, v in fields.items()
                 )
                 parts.append(" " + kv)
         if parts is not None:
@@ -1208,13 +1406,13 @@ class Renderer:
             m = KUBECTL_PREFIX.match(line)
             if m and source is None:
                 source = m.group(1) if self.args.short_source else f"{m.group(1)}/{m.group(2)}"
-                line = line[m.end():]
+                line = line[m.end() :]
                 continue
             m = K8S_TS.match(line)
             if m and kts is None:
                 unprefixed = line
                 kts = parse_ts(m.group(1))
-                line = line[m.end():]
+                line = line[m.end() :]
                 continue
             break
 
@@ -1285,9 +1483,7 @@ def open_output(args):
     if args.wrap:
         cmd = cmd.replace(" -S", "")
     try:
-        proc = subprocess.Popen(
-            shlex.split(cmd), stdin=subprocess.PIPE, text=True, encoding="utf-8", errors="replace"
-        )
+        proc = subprocess.Popen(shlex.split(cmd), stdin=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     except FileNotFoundError:
         return sys.stdout, None
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # let the pager handle ^C
@@ -1316,15 +1512,33 @@ in the pager (less):  /regex search   n/N next/prev   -S toggle wrap
     )
     p.add_argument("files", nargs="*", help="log files (default: stdin)")
     p.add_argument("-f", "--follow", action="store_true", help="stream output, no pager (for kubectl logs -f)")
-    p.add_argument("-l", "--level", metavar="LVL", help="minimum level: trace|debug|info|warn|error|fatal (for kubectl get tables: rows whose status is warn/error)")
-    p.add_argument("-g", "--grep", metavar="RE", action="append", default=[], help="keep records matching regex (repeatable, AND)")
-    p.add_argument("-v", "--exclude", metavar="RE", action="append", default=[], help="drop records matching regex (repeatable)")
+    p.add_argument(
+        "-l",
+        "--level",
+        metavar="LVL",
+        help="minimum level: trace|debug|info|warn|error|fatal (for kubectl get tables: rows whose status is warn/error)",
+    )
+    p.add_argument(
+        "-g", "--grep", metavar="RE", action="append", default=[], help="keep records matching regex (repeatable, AND)"
+    )
+    p.add_argument(
+        "-v", "--exclude", metavar="RE", action="append", default=[], help="drop records matching regex (repeatable)"
+    )
     p.add_argument("-x", "--expand", action="store_true", help="expand structured fields as indented JSON (jq style)")
-    p.add_argument("-H", "--hide", metavar="KEY", action="append", default=[], help="hide a structured field (repeatable)")
-    p.add_argument("-t", "--time", choices=["short", "full", "rel", "none"], default="short",
-                   help="time column: short=HH:MM:SS.mmm with date banners (default), full, rel=seconds since first line, none")
+    p.add_argument(
+        "-H", "--hide", metavar="KEY", action="append", default=[], help="hide a structured field (repeatable)"
+    )
+    p.add_argument(
+        "-t",
+        "--time",
+        choices=["short", "full", "rel", "none"],
+        default="short",
+        help="time column: short=HH:MM:SS.mmm with date banners (default), full, rel=seconds since first line, none",
+    )
     p.add_argument("--local", action="store_true", help="show times in local time instead of UTC")
-    p.add_argument("--gap", default="60s", metavar="DUR", help="mark silences longer than DUR (default 60s; 'off' to disable)")
+    p.add_argument(
+        "--gap", default="60s", metavar="DUR", help="mark silences longer than DUR (default 60s; 'off' to disable)"
+    )
     p.add_argument("-w", "--wrap", action="store_true", help="wrap long lines in the pager instead of chopping")
     p.add_argument("--no-pager", action="store_true", help="print to stdout")
     p.add_argument("--no-fields", action="store_true", help="hide structured fields")
@@ -1339,8 +1553,9 @@ in the pager (less):  /regex search   n/N next/prev   -S toggle wrap
         p.print_help()
         return 2
 
-    COLOR = not (args.color == "never" or (
-        args.color == "auto" and (os.environ.get("NO_COLOR") or not sys.stdout.isatty())))
+    COLOR = not (
+        args.color == "never" or (args.color == "auto" and (os.environ.get("NO_COLOR") or not sys.stdout.isatty()))
+    )
 
     renderer = Renderer(args)
     out, pager = open_output(args)

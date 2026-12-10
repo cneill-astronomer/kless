@@ -44,16 +44,30 @@ def test_offset_timestamp_normalized_to_utc():
 
 
 def test_k8s_event():
-    r = kless.from_json({"reason": "BackOff", "type": "Warning", "message": "Back-off",
-                         "involvedObject": {"kind": "Pod", "name": "p", "namespace": "ns"},
-                         "lastTimestamp": "2026-12-09T10:00:00Z", "count": 3})
+    r = kless.from_json(
+        {
+            "reason": "BackOff",
+            "type": "Warning",
+            "message": "Back-off",
+            "involvedObject": {"kind": "Pod", "name": "p", "namespace": "ns"},
+            "lastTimestamp": "2026-12-09T10:00:00Z",
+            "count": 3,
+        }
+    )
     assert r.level == 3 and r.logger == "BackOff" and r.msg == "Pod/p: Back-off" and r.source == "ns"
 
 
 def test_splunk_row_unwraps_raw():
-    r = kless.from_json({"preview": False, "result": {"_raw": '{"level":"error","msg":"x"}',
-                                                       "_time": "2026-12-09T10:00:00.000+0000",
-                                                       "k8s.pod.name": "pod-a"}})
+    r = kless.from_json(
+        {
+            "preview": False,
+            "result": {
+                "_raw": '{"level":"error","msg":"x"}',
+                "_time": "2026-12-09T10:00:00.000+0000",
+                "k8s.pod.name": "pod-a",
+            },
+        }
+    )
     assert r.level == 4 and r.msg == "x" and r.source == "pod-a" and r.ts is not None
 
 
@@ -88,8 +102,9 @@ def test_structlog_console_not_mistaken_for_kubectl_timestamp(capsys):
 
 def test_go_panic_starts_its_own_record(capsys):
     out = run(capsys)
-    assert any(line.endswith("FATAL panic: runtime error: invalid memory address or nil pointer dereference")
-               for line in out)
+    assert any(
+        line.endswith("FATAL panic: runtime error: invalid memory address or nil pointer dereference") for line in out
+    )
 
 
 # ---- kubectl output (tables, describe, -o yaml, -o json) -------------------
@@ -194,6 +209,7 @@ def test_yaml(capsys):
 def test_pretty_json_document(capsys):
     out = run_file(capsys, "pod.json")
     import json
+
     assert json.loads("\n".join(out))["metadata"]["name"] == "example-namespace-1234-triggerer-0"
 
 
