@@ -7,6 +7,18 @@ A pager and pretty-printer for Kubernetes logs and other kubectl output (`get` t
 highlighting, then pipes it into `less -R`, like `git log` does. It's a Python package with no
 dependencies beyond the standard library, and needs Python 3.9 or later.
 
+#### Sample output
+
+From top to bottom: `get pods -o wide`, `get all`, `get events`, `describe pod` on an OOM-killed
+pod, `logs` from a web service, `logs --previous` from a crash-looping worker, and `logs` from a
+Go service. All of it comes from the demo workloads in `demo/`, run on a local OrbStack cluster.
+
+![kless sample output](docs/img/sample-output.png)
+
+To make the demo yourself, run `demo/up.sh` (it uses only the `orbstack` context and the
+`kless-demo` namespace), wait about 5 minutes for restarts and events to build up, and pipe
+`kubectl -n kless-demo` output through `kless`. Run `demo/down.sh` to remove it.
+
 #### Install
 
 ```
