@@ -139,8 +139,17 @@ Set `KLESS_PAGER` to override the pager command (default `less -R -F -i -M -S -#
 cd ~/git/kless
 uv run pytest -q
 uv run ruff check .
+uv run ruff format --check .
 uv build                           # wheel and sdist in dist/
 ```
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `main`:
+
+- lint: `uv lock --check`, `ruff check`, and `ruff format --check`
+- test: pytest on Python 3.9 and 3.14 on Ubuntu, and on 3.14 on macOS
+- build: `uv build`, then installs the wheel and runs `kless` on two sample files
+
+Dependabot opens weekly updates for the GitHub Actions versions and the uv lockfile.
 
 #### Known limits
 
