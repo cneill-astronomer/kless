@@ -1,0 +1,5 @@
+LAST SEEN   TYPE      REASON             OBJECT                                                 MESSAGE
+2m          Warning   BackOff            pod/example-namespace-1234-triggerer-0                 Back-off restarting failed container triggerer in pod example-namespace-1234-triggerer-0_example-namespace-1234(59f747e7-c39f-46f9-a083-a819800b51d7)
+5m          Normal    Pulled             pod/example-namespace-1234-triggerer-0                 Container image "quay.io/astronomer/astro-runtime:3.0-7" already present on machine
+10m         Warning   FailedScheduling   pod/example-namespace-1234-pgbouncer-7d9f6b8c4-zz9kq   0/3 nodes are available: 1 node(s) were unschedulable, 2 Insufficient cpu.
+41d         Normal    SuccessfulCreate   statefulset/example-namespace-1234-triggerer           create Pod example-namespace-1234-triggerer-0 in StatefulSet example-namespace-1234-triggerer successful

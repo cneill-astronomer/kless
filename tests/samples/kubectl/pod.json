@@ -1,0 +1,20 @@
+{
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+        "name": "example-namespace-1234-triggerer-0",
+        "uid": "59f747e7-c39f-46f9-a083-a819800b51d7",
+        "labels": {
+            "component": "triggerer"
+        }
+    },
+    "status": {
+        "phase": "Running",
+        "containerStatuses": [
+            {
+                "ready": false,
+                "restartCount": 37
+            }
+        ]
+    }
+}

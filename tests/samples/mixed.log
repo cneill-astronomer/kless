@@ -1,0 +1,12 @@
+[pod/web-7d4b9c8f6d-x2k9p/app] 2026-12-09T10:00:00.123456789Z {"time":"2026-12-09T10:00:00.123Z","level":"info","msg":"server listening","addr":":8080"}
+[pod/web-7d4b9c8f6d-x2k9p/app] 2026-12-09T10:00:01.000000000Z level=warn ts=2026-12-09T10:00:01Z msg="slow request" path=/api/v1/items duration=1.52s
+[pod/web-7d4b9c8f6d-x2k9p/sidecar] 2026-12-09T10:00:02.000000000Z I1209 10:00:02.500123       1 controller.go:123] Reconciling pod default/web-7d4b9c8f6d-x2k9p
+[pod/web-7d4b9c8f6d-x2k9p/sidecar] 2026-12-09T10:03:30.000000000Z E1209 10:03:30.000001       1 controller.go:200] failed to sync: connection refused
+2026-12-09T10:03:31.000000000Z stderr F 2026-12-09T10:03:31.000Z	ERROR	db	query failed	{"table": "users", "error": "timeout"}
+2026-12-09T10:03:32.000000000Z panic: runtime error: invalid memory address or nil pointer dereference
+2026-12-09T10:03:32.000000000Z goroutine 1 [running]:
+2026-12-09T10:03:32.000000000Z main.main()
+2026-12-09T10:03:32.000000000Z 	/app/main.go:42 +0x1d
+2026-12-09 10:04:00,123 INFO [airflow.task] Task started
+2026-12-09T10:04:01.000000Z [error    ] Task failed                    [airflow.task.runner] ti_id=01a25d3f-f4f8-761e-ba36-5c3556299cf4
+{"timestamp":"2026-12-09T10:04:02Z","level":"error","event":"boom","logger":"app","exception":"Traceback (most recent call last):\n  File \"/app/dags/x.py\", line 3, in run\n    1/0\nZeroDivisionError: division by zero"}

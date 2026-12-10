@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-10-29T10:12:01Z"
+  labels:
+    component: triggerer
+  name: example-namespace-1234-triggerer-0
+  namespace: example-namespace-1234
+  uid: 59f747e7-c39f-46f9-a083-a819800b51d7
+spec:
+  containers:
+  - args:
+    - bash
+    - -c
+    - |
+      exec airflow triggerer
+    image: quay.io/astronomer/astro-runtime:3.0-7
+    name: triggerer
+    resources:
+      limits:
+        cpu: "1"
+        memory: 2Gi
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-09T23:41:15Z"
+    status: "False"
+    type: Ready
+  containerStatuses:
+  - lastState:
+      terminated:
+        exitCode: 137
+        reason: OOMKilled
+    ready: false
+    restartCount: 37
+    state:
+      waiting:
+        reason: CrashLoopBackOff
+  phase: Running

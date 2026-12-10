@@ -1,0 +1,4 @@
+NAME                               READY   AGE
+example-namespace-1234-redis       1/1     41d
+example-namespace-1234-triggerer   0/1     41d
+example-namespace-1234-worker      2/3     12h

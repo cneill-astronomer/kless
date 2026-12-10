@@ -1,0 +1,38 @@
+{
+    "apiVersion": "v1",
+    "kind": "List",
+    "items": [
+        {
+            "kind": "Event",
+            "reason": "BackOff",
+            "type": "Warning",
+            "lastTimestamp": "2026-12-09T23:50:00Z",
+            "message": "Back-off restarting failed container",
+            "count": 3,
+            "involvedObject": {
+                "kind": "Pod",
+                "name": "example-namespace-1234-triggerer-0",
+                "namespace": "example-namespace-1234"
+            },
+            "source": {
+                "component": "kubelet"
+            }
+        },
+        {
+            "kind": "Event",
+            "reason": "Pulled",
+            "type": "Normal",
+            "lastTimestamp": "2026-12-09T23:40:00Z",
+            "message": "Container image already present",
+            "count": 3,
+            "involvedObject": {
+                "kind": "Pod",
+                "name": "example-namespace-1234-triggerer-0",
+                "namespace": "example-namespace-1234"
+            },
+            "source": {
+                "component": "kubelet"
+            }
+        }
+    ]
+}

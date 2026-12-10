@@ -1,0 +1,11 @@
+NAME                                     READY   STATUS             RESTARTS      AGE
+pod/example-namespace-1234-redis-0       1/1     Running            0             41d
+pod/example-namespace-1234-triggerer-0   0/1     CrashLoopBackOff   37 (2m ago)   41d
+
+NAME                                       TYPE           CLUSTER-IP    EXTERNAL-IP   PORT(S)          AGE
+service/example-namespace-1234-redis       ClusterIP      10.100.12.4   <none>        6379/TCP         41d
+service/example-namespace-1234-apiserver   LoadBalancer   10.100.80.9   <pending>     8080:31234/TCP   41d
+
+NAME                                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/example-namespace-1234-scheduler   1/1     1            1           41d
+deployment.apps/example-namespace-1234-pgbouncer   0/1     1            0           41d

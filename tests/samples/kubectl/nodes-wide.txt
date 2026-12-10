@@ -1,0 +1,4 @@
+NAME                                          STATUS                     ROLES    AGE     VERSION               INTERNAL-IP     EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                    CONTAINER-RUNTIME
+ip-172-17-39-120.us-west-2.compute.internal   Ready                      <none>   14d     v1.30.4-eks-a737599   172.17.39.120   <none>        Amazon Linux 2023.5.20240819   6.1.102-111.182.amzn2023.x86_64   containerd://1.7.20
+ip-172-17-40-11.us-west-2.compute.internal    NotReady                   <none>   3h12m   v1.30.4-eks-a737599   172.17.40.11    <none>        Amazon Linux 2023.5.20240819   6.1.102-111.182.amzn2023.x86_64   containerd://1.7.20
+ip-172-17-41-7.us-west-2.compute.internal     Ready,SchedulingDisabled   <none>   9d      v1.30.4-eks-a737599   172.17.41.7     <none>        Amazon Linux 2023.5.20240819   6.1.102-111.182.amzn2023.x86_64   containerd://1.7.20
